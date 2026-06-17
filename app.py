@@ -7,16 +7,13 @@ app.secret_key = 'chave_secreta_para_alertas'
 
 
 def obter_conexao():
-    # O Render injeta automaticamente a variável DATABASE_URL se usarmos o banco deles (PostgreSQL)
     db_url = os.environ.get('DATABASE_URL')
 
     if db_url:
         import psycopg2
         from psycopg2.extras import RealDictCursor
-        # Conexão automática com o banco de dados PostgreSQL da nuvem (Render)
         return psycopg2.connect(db_url, cursor_factory=RealDictCursor)
     else:
-        # Garantia: Se estiver rodando no seu PC local, continua usando o seu MySQL perfeitamente
         return pymysql.connect(
             host='localhost',
             user='root',
@@ -27,7 +24,6 @@ def obter_conexao():
 
 
 def criar_tabelas_se_nao_existirem():
-    # Só roda a criação automática se estiver na nuvem (PostgreSQL)
     if os.environ.get('DATABASE_URL'):
         conexao = obter_conexao()
         cursor = conexao.cursor()
@@ -64,7 +60,6 @@ def criar_tabelas_se_nao_existirem():
             conexao.close()
 
 
-# Executa a verificação assim que o servidor do site inicia
 criar_tabelas_se_nao_existirem()
 
 # ==========================================
@@ -76,7 +71,7 @@ LAYOUT_BASE = """
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Auto Charuri - Locadora</title>
+    <title>Locadora 4D&G</title>
     <style>
         :root {
             --bg-principal: #f4f6f9;
@@ -134,12 +129,13 @@ LAYOUT_BASE = """
 
 <header class="navbar">
     <div class="navbar-brand">
-        Auto <span>Charuri</span>
+        Locadora <span>4D&G</span>
     </div>
     <nav class="navbar-links">
+        <a href="{{ url_for('index') }}">Home</a>
         <a href="{{ url_for('gerenciar_clientes') }}" class="{% if 'cliente' in request.endpoint %}ativo{% endif %}">Clientes</a>
         <a href="{{ url_for('gerenciar_veiculos') }}" class="{% if 'veiculo' in request.endpoint %}ativo{% endif %}">Veículos</a>
-        <a href="{{ url_for('listar_alugueis') }}" class="{% if 'aluguel' in request.endpoint %}ativo{% endif %}">Aluguéis</a>
+        <a href="{{ url_for('listar_alugueis') }}" class="{% if 'aluguel' in request.endpoint and request.path != '/' %}ativo{% endif %}">Aluguéis</a>
     </nav>
 </header>
 
