@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h2>Gerenciar Aluguéis</h2>
+
+<div class="card">
+    <h4>Registrar Novo Aluguel</h4>
+    <form method="POST" action="{{ url_for('listar_alugueis') }}">
+        <div class="form-group">
+            <label for="cliente_id">Selecione o Cliente:</label>
+            <select class="form-select" id="cliente_id" name="cliente_id" required>
+                <option value="" disabled selected>Escolha um cliente...</option>
+                {% for cliente in clientes %}
+                <option value="{{ cliente.id }}">{{ cliente.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="veiculo_id">Selecione o Veículo:</label>
+            <select class="form-select" id="veiculo_id" name="veiculo_id" required>
+                <option value="" disabled selected>Escolha um veículo...</option>
+                {% for veiculo in veiculos %}
+                <option value="{{ veiculo.id }}">{{ veiculo.modelo }} ({{ veiculo.placa }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="data_retirada">Data do Aluguel:</label>
+            <input type="datetime-local" class="form-control" id="data_retirada" name="data_retirada" required>
+        </div>
+
+        <button type="submit" class="btn btn-warning">Confirmar aluguel</button>
+    </form>
+</div>
+
+<h3>Histórico de Aluguéis Ativos</h3>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>ID aluguel</th>
+            <th>Cliente</th>
+            <th>Veículo</th>
+            <th>Data da Operação</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for aluguel in alugueis %}
+        <tr>
+            <td>{{ aluguel.id }}</td>
+            <td>{{ aluguel.nome_cliente }}</td>
+            <td>{{ aluguel.modelo_veiculo }}</td>
+            <td>{{ aluguel.data_retirada }}</td>
+            <td>
+                <a href="{{ url_for('deletar_aluguel', id=aluguel.id) }}" class="btn-danger-sm" onclick="return confirm('Deseja realmente encerrar este aluguel?')">Encerrar</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="5" style="text-align: center;">Nenhum aluguel registrado no momento.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

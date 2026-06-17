@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Revenda de carros Charuri</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f9f9f9; }
+        .navbar { display: flex; justify-content: space-between; align-items: center; padding: 15px 30px; background-color: #333; color: white; }
+        .navbar-brand { font-size: 20px; font-weight: bold; }
+        .navbar-links a { color: white; margin-left: 15px; text-decoration: none; padding: 8px 12px; border-radius: 4px; transition: background 0.3s; }
+        .navbar-links a:hover { background-color: #444; }
+        .navbar-links a.ativo { background-color: #ffc107; color: #333; font-weight: bold; }
+        .container { padding: 30px; max-width: 1200px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 25px; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+        .form-control, .form-select { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .btn { padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-warning { background-color: #ffc107; color: #333; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 15px; background: white; }
+        .table th, .table td { padding: 12px; text-align: left; border: 1px solid #ddd; }
+        .table th { background-color: #333; color: white; }
+        .table-striped tr:nth-child(even) { background-color: #f2f2f2; }
+        .btn-danger-sm { color: #dc3545; text-decoration: none; font-weight: bold; }
+        .btn-danger-sm:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="navbar-brand">
+        <span>Auto Charuri</span>
+    </div>
+    <nav class="navbar-links">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}ativo{% endif %}">Dashboard</a>
+        <a href="{{ url_for('gerenciar_clientes') }}" class="{% if 'cliente' in request.endpoint %}ativo{% endif %}">Clientes</a>
+        <a href="{{ url_for('gerenciar_veiculos') }}" class="{% if 'veiculo' in request.endpoint %}ativo{% endif %}">Veículos</a>
+        <a href="{{ url_for('listar_alugueis') }}" class="{% if 'aluguel' in request.endpoint %}ativo{% endif %}">Aluguéis</a>
+    </nav>
+</header>
+
+<main class="container">
+    {% block content %}
+    {% endblock %}
+</main>
+
+</body>
+</html>
