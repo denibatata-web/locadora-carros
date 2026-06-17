@@ -26,6 +26,47 @@ def obter_conexao():
         )
 
 
+def criar_tabelas_se_nao_existirem():
+    # Só roda a criação automática se estiver na nuvem (PostgreSQL)
+    if os.environ.get('DATABASE_URL'):
+        conexao = obter_conexao()
+        cursor = conexao.cursor()
+        script_sql = """
+        CREATE TABLE IF NOT EXISTS cliente (
+            id SERIAL PRIMARY KEY, 
+            nome VARCHAR(255) NOT NULL, 
+            cpf VARCHAR(20) NOT NULL, 
+            telefone VARCHAR(20), 
+            cnh VARCHAR(20)
+        );
+        CREATE TABLE IF NOT EXISTS veiculo (
+            id SERIAL PRIMARY KEY, 
+            marca VARCHAR(255) NOT NULL, 
+            modelo VARCHAR(255) NOT NULL, 
+            placa VARCHAR(20) NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS aluguel (
+            id SERIAL PRIMARY KEY, 
+            cliente_id INT REFERENCES cliente(id) ON DELETE CASCADE, 
+            veiculo_id INT REFERENCES veiculo(id) ON DELETE CASCADE, 
+            data_retirada VARCHAR(50), 
+            data_devolucao VARCHAR(50)
+        );
+        """
+        try:
+            cursor.execute(script_sql)
+            conexao.commit()
+            print("Tabelas verificadas/criadas com sucesso no Postgres!")
+        except Exception as e:
+            print("Erro ao criar tabelas:", e)
+        finally:
+            cursor.close()
+            conexao.close()
+
+
+# Executa a verificação assim que o servidor do site inicia
+criar_tabelas_se_nao_existirem()
+
 # ==========================================
 # ESTILO CSS COMPARTILHADO (LAYOUT BASE)
 # ==========================================
@@ -192,7 +233,6 @@ HTML_CLIENTES = LAYOUT_BASE.replace("{% block content %}{% endblock %}", """
     <h4>Cadastrar Novo Cliente</h4>
     <form method="POST" action="{{ url_for('gerenciar_clientes') }}">
         <div class="form-grid">
-            <div class="form-grid">
             <div class="form-group">
                 <label for="nome">Nome Completo</label>
                 <input type="text" class="form-control" id="nome" name="nome" placeholder="Ex: João Silva" required>
@@ -205,7 +245,6 @@ HTML_CLIENTES = LAYOUT_BASE.replace("{% block content %}{% endblock %}", """
                 <label for="telefone">Telefone</label>
                 <input type="text" class="form-control" id="telefone" name="telefone" placeholder="(00) 00000-0000" required>
             </div>
-        </div>
         </div>
         <div style="display: flex; justify-content: flex-end;">
             <button type="submit" class="btn btn-submit">Salvar Cliente</button>
@@ -425,7 +464,5 @@ def deletar_aluguel(id):
 
 
 if __name__ == '__main__':
-    # O Render gerencia a porta automaticamente pela variável de ambiente PORT
     port = int(os.environ.get("PORT", 5000))
-    # Rodando em modo de produção acessível para a internet
     app.run(host='0.0.0.0', port=port)
